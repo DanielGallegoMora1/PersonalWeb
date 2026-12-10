@@ -1,0 +1,251 @@
+[
+  {
+    "id": "partypad",
+    "name": "PartyPad",
+    "title": {
+      "es": "Party game multijugador en el que el móvil de cada jugador es el mando",
+      "en": "Multiplayer party game where each player's phone is the controller"
+    },
+    "summary": {
+      "es": "La partida se ve en una pantalla grande y los jugadores se unen escaneando un código QR, sin instalar nada. Incluye 15 minijuegos que se controlan con el acelerómetro, el giroscopio o la pantalla táctil del móvil.",
+      "en": "The game runs on a big screen and players join by scanning a QR code, with nothing to install. It includes 15 mini-games controlled with the phone's accelerometer, gyroscope or touchscreen."
+    },
+    "context": {
+      "es": "Multimedia · UCLM",
+      "en": "Multimedia course · UCLM"
+    },
+    "year": 2026,
+    "team": 2,
+    "status": "in-progress",
+    "areas": [
+      "Frontend",
+      "Videojuegos"
+    ],
+    "tech": [
+      "JavaScript",
+      "Phaser 3",
+      "Node.js",
+      "Express",
+      "WebSocket",
+      "MessagePack",
+      "PWA",
+      "Docker"
+    ],
+    "role": {
+      "es": "Pantalla principal y juego: lobby con QR, minijuegos en Phaser, sonido, animaciones, podio y carga de packs de minijuegos. El servidor y el mando los desarrolló mi compañero.",
+      "en": "Main screen and gameplay: QR lobby, Phaser mini-games, sound, animations, podium and mini-game pack loading. The server and the controller were built by my teammate."
+    },
+    "result": {
+      "es": "En desarrollo (entrega en diciembre de 2026). Ya incluye 15 minijuegos y un pack descargable.",
+      "en": "In progress (due December 2026). It already includes 15 mini-games and a downloadable pack."
+    },
+    "grade": null,
+    "repo": "https://github.com/DanielGallegoMora1/PartyPad"
+  },
+  {
+    "id": "drivemind",
+    "name": "DriveMind",
+    "title": {
+      "es": "Plataforma web para autoescuelas con un asistente de IA especializado en el temario",
+      "en": "Web platform for driving schools with an AI assistant specialised in the theory syllabus"
+    },
+    "summary": {
+      "es": "Aplicación con tests, estadísticas y un chat de IA. Arquitectura de microservicios (autenticación, núcleo e IA) detrás de un gateway Nginx, con todo el sistema levantado mediante Docker Compose.",
+      "en": "Application with practice tests, statistics and an AI chat. Microservice architecture (authentication, core and AI) behind an Nginx gateway, with the whole system run through Docker Compose."
+    },
+    "context": {
+      "es": "Integración de Sistemas de la Información · UCLM",
+      "en": "Information Systems Integration course · UCLM"
+    },
+    "year": 2026,
+    "team": 2,
+    "status": "done",
+    "areas": [
+      "Frontend",
+      "Backend",
+      "Cloud/DevOps"
+    ],
+    "tech": [
+      "React",
+      "TypeScript",
+      "Vite",
+      "Tailwind CSS",
+      "Python",
+      "FastAPI",
+      "SQLAlchemy",
+      "PostgreSQL",
+      "Hugging Face",
+      "Docker",
+      "Nginx",
+      "GitHub Actions"
+    ],
+    "role": {
+      "es": "Desarrollo full-stack compartido, sin reparto fijo de tareas y con metodología Scrum. Entre mis aportaciones: la pantalla de inicio de sesión, la estructura de la interfaz, la gestión de la sesión en el cliente y la carga de usuarios de demostración con sus tests.",
+      "en": "Shared full-stack development with no fixed task split, following Scrum. My contributions include the login screen, the UI layout, client-side session handling and seeding demo users with their tests."
+    },
+    "result": {
+      "es": "Terminado y entregado.",
+      "en": "Completed and delivered."
+    },
+    "grade": null,
+    "repo": "https://github.com/DanielGallegoMora1/isi-DriveMind"
+  },
+  {
+    "id": "bicicletas",
+    "name": "Gestión de bicicletas",
+    "title": {
+      "es": "Sistema para que un ayuntamiento gestione la compra/venta y el flujo de bicicletas del municipio",
+      "en": "System for a city council to manage the purchase/sale and flow of the town's bicycles"
+    },
+    "summary": {
+      "es": "Varios servicios Spring Boot (alquileres, usuarios y un simulador de vehículos) con actualizaciones en tiempo real mediante WebSocket y Server-Sent Events, integración con la API de CartoCiudad y frontend en Angular con mapa interactivo.",
+      "en": "Several Spring Boot services (rentals, users and a vehicle simulator) with real-time updates over WebSocket and Server-Sent Events, CartoCiudad API integration and an Angular frontend with an interactive map."
+    },
+    "context": {
+      "es": "Tecnologías y Sistemas Web · UCLM",
+      "en": "Web Technologies and Systems course · UCLM"
+    },
+    "year": 2026,
+    "team": 1,
+    "status": "in-progress",
+    "areas": [
+      "Backend",
+      "Frontend",
+      "Bases de datos"
+    ],
+    "tech": [
+      "Java",
+      "Spring Boot",
+      "JPA",
+      "WebSocket",
+      "MySQL",
+      "Angular",
+      "TypeScript",
+      "Leaflet"
+    ],
+    "role": {
+      "es": "Proyecto individual: comunicación entre servicios, tiempo real con WebSocket, gestión de estaciones y frontend.",
+      "en": "Individual project: inter-service communication, real-time updates with WebSocket, station management and frontend."
+    },
+    "result": {
+      "es": "En desarrollo.",
+      "en": "In progress."
+    },
+    "grade": null,
+    "repo": null
+  },
+  {
+    "id": "pozuelo",
+    "name": "Web BM Pozuelo",
+    "title": {
+      "es": "Web y tienda online para un club de balonmano",
+      "en": "Website and online shop for a handball club"
+    },
+    "summary": {
+      "es": "Propuesta de web con tienda para el Club de Balonmano Pozuelo. El club elegirá, entre las propuestas presentadas en clase, la que va a utilizar.",
+      "en": "Website and shop proposal for the Pozuelo Handball Club. The club will choose which of the proposals presented in class it will use."
+    },
+    "context": {
+      "es": "Comercio Electrónico · UCLM",
+      "en": "E-commerce course · UCLM"
+    },
+    "year": 2026,
+    "team": 3,
+    "status": "in-progress",
+    "areas": [
+      "Frontend"
+    ],
+    "tech": [
+      "PrestaShop",
+      "PHP",
+      "MariaDB"
+    ],
+    "role": {
+      "es": "Diseño y desarrollo de la página principal a partir del boceto, del pie de página y de las secciones institucionales (Apóyanos, Spartan Cup, Transparencia).",
+      "en": "Design and development of the home page from the mockup, the footer and the institutional sections (Support us, Spartan Cup, Transparency)."
+    },
+    "result": {
+      "es": "En desarrollo, pendiente de entrega y de la elección del club.",
+      "en": "In progress, pending delivery and the club's choice."
+    },
+    "grade": null,
+    "repo": null
+  },
+  {
+    "id": "ipokemon",
+    "name": "IPOkemon Explorer",
+    "title": {
+      "es": "Juego de escritorio para explorar un mapa y coleccionar Pokémon diseñados por los compañeros de clase",
+      "en": "Desktop game to explore a map and collect Pokémon designed by classmates"
+    },
+    "summary": {
+      "es": "Aplicación para Windows con mapa explorable, captura, Pokédex, colección y ajustes, con un menú que se adapta al tamaño de la ventana.",
+      "en": "Windows application with an explorable map, capturing, Pokédex, collection and settings, with a menu that adapts to the window size."
+    },
+    "context": {
+      "es": "Interacción Persona-Ordenador · UCLM",
+      "en": "Human-Computer Interaction course · UCLM"
+    },
+    "year": 2026,
+    "team": 2,
+    "status": "done",
+    "areas": [
+      "Frontend"
+    ],
+    "tech": [
+      "C#",
+      "XAML",
+      ".NET",
+      "WinUI"
+    ],
+    "role": {
+      "es": "Desarrollo compartido, sin reparto fijo de tareas. Entre mis aportaciones: las páginas de Pokédex, detalle, colección y ajustes, el menú adaptable y la incorporación de los Pokémon.",
+      "en": "Shared development with no fixed task split. My contributions include the Pokédex, detail, collection and settings pages, the adaptive menu and adding the Pokémon."
+    },
+    "result": {
+      "es": "Terminado y entregado.",
+      "en": "Completed and delivered."
+    },
+    "grade": 8.2,
+    "repo": null
+  },
+  {
+    "id": "bayes-munchen",
+    "name": "Bayes-Munchen",
+    "title": {
+      "es": "Clasificador que detecta si dos frases se contradicen, en 15 idiomas",
+      "en": "Classifier that detects whether two sentences contradict each other, in 15 languages"
+    },
+    "summary": {
+      "es": "Competición de Kaggle «Contradictory, My Dear Watson»: dado un par de frases, predecir si una implica, contradice o es neutral respecto a la otra. Compara SVM lineal, kNN y Random Forest usando TF-IDF y características que relacionan ambas frases.",
+      "en": "Kaggle competition “Contradictory, My Dear Watson”: given a pair of sentences, predict whether one entails, contradicts or is neutral to the other. It compares linear SVM, kNN and Random Forest using TF-IDF and features that relate both sentences."
+    },
+    "context": {
+      "es": "Técnicas de Aprendizaje Automático · UCLM",
+      "en": "Machine Learning Techniques course · UCLM"
+    },
+    "year": 2026,
+    "team": 4,
+    "status": "in-progress",
+    "areas": [
+      "Datos e IA"
+    ],
+    "tech": [
+      "Python",
+      "pandas",
+      "scikit-learn",
+      "spaCy",
+      "Jupyter"
+    ],
+    "role": {
+      "es": "Creación y organización del repositorio (README, dependencias) y mejora del preprocesado con spaCy para conservar negaciones, cuantificadores y contracciones.",
+      "en": "Set up and organised the repository (README, dependencies) and improved the spaCy preprocessing to keep negations, quantifiers and contractions."
+    },
+    "result": {
+      "es": "En desarrollo.",
+      "en": "In progress."
+    },
+    "grade": null,
+    "repo": null
+  }
+]

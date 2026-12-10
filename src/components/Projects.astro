@@ -1,0 +1,80 @@
+---
+// Sección Proyectos: título corto + sistema solar interactivo (isla React ProjectsSolar).
+// Poco texto a propósito (decisión de Daniel): de cada proyecto solo se muestra el nombre,
+// una frase (`title` del JSON), las tecnologías y el enlace al repositorio.
+// El resto de datos (papel, resultado, nota…) sigue en projects.json por si se recuperan.
+import ProjectsSolar, { type SolarMe, type SolarProject } from './react/ProjectsSolar';
+import { projects, projectColor } from '../data/projects';
+import { site } from '../data/site';
+import { l, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const solar: SolarProject[] = projects.map((p) => ({
+  id: p.id,
+  name: p.name,
+  owner: p.repo ? new URL(p.repo).pathname.split('/')[1] : null,
+  description: l(p.title, lang),
+  repo: p.repo,
+  status: p.status,
+  statusLabel: t(`status.${p.status}`),
+  year: p.year,
+  tech: p.tech,
+  color: projectColor(p.id),
+}));
+
+const labels = {
+  repo: t('project.repo'),
+  private: t('project.private'),
+  tech: t('project.tech'),
+  newTab: t('newTab'),
+  hint: t('projects.hint'),
+  legend: t('projects.legend'),
+  close: t('projects.close'),
+  prev: t('projects.prev'),
+  next: t('projects.next'),
+  more: t('projects.more'),
+  about: t('projects.about'),
+  education: t('profile.education'),
+  languages: t('profile.languages'),
+  location: t('profile.location'),
+  cv: t('cv.download'),
+};
+
+// Ficha del sol (DG): solo datos confirmados de site.ts / ui.ts
+const me: SolarMe = {
+  name: site.name,
+  status: l(site.status, lang),
+  degree: t('profile.degree'),
+  degreeSub: t('profile.degreeSub'),
+  location: l(site.location, lang),
+  languages: site.languages.map((x) => ({ name: l(x.name, lang), level: l(x.level, lang) })),
+  email: site.links.email,
+  linkedin: site.links.linkedin,
+  github: site.links.github,
+  cv: site.links.cv,
+};
+---
+
+{/* data-tint: colores del fondo en esta sección (el sistema solar lo cambia al del planeta elegido) */}
+<section id="proyectos" class="relative pt-28 md:pt-40" aria-labelledby="proyectos-title" data-tint="#8b9dff,#c084fc">
+  <div class="mx-auto flex max-w-[1400px] flex-wrap items-end justify-between gap-6 px-5 md:px-10">
+    <div>
+      <p class="eyebrow" data-reveal>{t('projects.label')}</p>
+      <h2 id="proyectos-title" class="mt-8 font-display text-[clamp(2.6rem,7.5vw,7rem)] leading-[0.95] font-bold tracking-[-0.04em] uppercase" data-reveal style="--d:1">
+        {t('projects.title1')}
+        <span class="block font-serif font-normal tracking-[-0.02em] text-muted normal-case italic">{t('projects.title2')}</span>
+      </h2>
+    </div>
+    <p class="max-w-xs text-ink/70" data-reveal style="--d:2">{t('projects.lead')}</p>
+  </div>
+
+  <div class="mt-10 md:mt-16">
+    {/* client:idle → el JS se carga en cuanto el navegador está libre (antes de llegar aquí) */}
+    <ProjectsSolar client:idle projects={solar} me={me} labels={labels} />
+  </div>
+</section>

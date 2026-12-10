@@ -1,0 +1,139 @@
+---
+// Cierre: "¿Hablamos?" gigante, email, enlaces (LinkedIn, GitHub, CV) y pie de página.
+// - El título crece y se enfoca al entrar en pantalla (isla ScrollScale).
+// - Botones "magnéticos": se desplazan un poco hacia el cursor (script pequeño, solo con ratón).
+// - Hora de Ciudad Real en directo.
+import { ArrowUpRight, Download, Mail, Rocket } from '@lucide/astro';
+import Icon from './Icon.astro';
+import CopyButton from './CopyButton.astro';
+import ScrollScale from './react/ScrollScale';
+import { site } from '../data/site';
+import { l, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const { links } = site;
+const year = new Date().getFullYear();
+// Título partido en letras para la animación al pasar el ratón (el texto completo va aparte
+// para lectores de pantalla; las letras sueltas se ocultan)
+const titleWords = t('contact.title').split(' ');
+const pill =
+  'group inline-flex items-center gap-3 rounded-full border border-ink/20 px-6 py-4 text-base font-medium transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-paper md:px-8 md:py-5 md:text-lg';
+---
+
+{/* data-tint: el fondo global (red) pasa a turquesa y rosa al llegar aquí */}
+<footer id="contacto" class="relative isolate overflow-hidden pt-32 md:pt-48" aria-labelledby="contacto-title" data-tint="#5eead4,#f472b6">
+  {/* Luz que sube desde abajo, a juego con el fondo (decorativa) */}
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[80%]" aria-hidden="true">
+    <div class="aurora absolute -bottom-[35%] left-[10%] size-[55vmax] rounded-full bg-accent-2/15 blur-[140px]"></div>
+    <div class="aurora absolute -bottom-[40%] right-[0%] size-[45vmax] rounded-full bg-[#f472b6]/12 blur-[140px] [animation-delay:-8s]"></div>
+  </div>
+
+  <div class="mx-auto max-w-[1400px] px-5 md:px-10">
+    <p class="eyebrow" data-reveal>{t('contact.label')}</p>
+
+    <ScrollScale client:visible>
+      <h2 id="contacto-title" class="wave mt-8 font-display text-[clamp(2.6rem,10.5vw,10.5rem)] leading-[0.95] font-[850] tracking-[-0.045em] uppercase">
+        <span class="sr-only">{t('contact.title')}</span>
+        <span aria-hidden="true">
+          {titleWords.map((word, w) => (
+            <>
+              <span class="inline-block whitespace-nowrap">
+                {[...word].map((ch, i) => <span style={`--i:${titleWords.slice(0, w).join('').length + i}`}>{ch}</span>)}
+              </span>{w < titleWords.length - 1 && ' '}
+            </>
+          ))}
+        </span>
+      </h2>
+    </ScrollScale>
+
+    <p class="mt-14 max-w-xl text-lg leading-relaxed text-ink/70 md:mt-20 md:text-xl" data-reveal>{t('contact.text')}</p>
+
+    {links.email && (
+      <div class="mt-12 flex flex-wrap items-center gap-x-4 gap-y-2" data-reveal style="--d:1">
+        <a
+          href={`mailto:${links.email}`}
+          class="group inline-flex max-w-full items-center gap-3 font-serif text-[clamp(1.7rem,4.6vw,3.6rem)] break-all italic transition-colors hover:text-accent"
+        >
+          <Mail class="size-[0.7em] shrink-0 opacity-60" aria-hidden="true" />
+          <span class="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-700 ease-(--ease-cine) group-hover:bg-[length:100%_1px]">
+            {links.email}
+          </span>
+        </a>
+        <CopyButton value={links.email} lang={lang} />
+      </div>
+    )}
+
+    <div class="mt-12 flex flex-wrap gap-3" data-reveal style="--d:2">
+      {links.linkedin && (
+        <a href={links.linkedin} target="_blank" rel="noopener" class={pill} data-magnetic>
+          <Icon name="linkedin" class="size-5" />
+          LinkedIn
+          <ArrowUpRight class="size-4 opacity-50 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" aria-hidden="true" />
+          <span class="sr-only">{t('newTab')}</span>
+        </a>
+      )}
+      {links.github && (
+        <a href={links.github} target="_blank" rel="noopener" class={pill} data-magnetic>
+          <Icon name="github" class="size-5" />
+          GitHub
+          <ArrowUpRight class="size-4 opacity-50 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" aria-hidden="true" />
+          <span class="sr-only">{t('newTab')}</span>
+        </a>
+      )}
+      {links.cv && (
+        <a href={links.cv} download class={`${pill} border-transparent bg-linear-to-r from-accent to-accent-2 text-on-accent hover:border-transparent hover:bg-none hover:bg-ink`} data-magnetic>
+          <Download class="size-5" aria-hidden="true" />
+          {t('cv.download')}
+        </a>
+      )}
+    </div>
+
+    <!-- Pie -->
+    <div class="mt-32 grid gap-6 border-t border-line py-8 pb-10 text-sm text-muted md:mt-48 md:grid-cols-3 md:items-center">
+      <p>
+        {t('contact.time')} <span class="font-mono text-ink tabular-nums" data-clock data-lang={lang}>--:--</span>
+        <span class="block">{l(site.location, lang)}</span>
+      </p>
+      <p class="md:text-center">© {year} {site.name} · {t('contact.made')}</p>
+      <a href="#top" class="group inline-flex items-center gap-2 transition hover:text-ink md:justify-self-end">
+        {t('contact.top')}
+        <Rocket class="size-4 -rotate-45 transition-transform duration-500 ease-(--ease-cine) group-hover:-translate-y-1.5 group-hover:translate-x-1" aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+  {/* Firma: el nombre gigante en contorno, que se rellena de color al aparecer (decorativo) */}
+  <p class="signature" aria-hidden="true" data-reveal>{site.name}</p>
+</footer>
+
+<script>
+  // Hora de Ciudad Real (zona Europe/Madrid), actualizada cada 30 s
+  document.querySelectorAll<HTMLElement>('[data-clock]').forEach((el) => {
+    const fmt = new Intl.DateTimeFormat(el.dataset.lang === 'es' ? 'es-ES' : 'en-GB', {
+      timeZone: 'Europe/Madrid',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+    const tick = () => (el.textContent = fmt.format(new Date()));
+    tick();
+    setInterval(tick, 30_000);
+  });
+
+  // Botones magnéticos: siguen un poco al cursor mientras está encima y vuelven al salir
+  if (matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
+      el.style.transition = 'transform .5s cubic-bezier(.16,1,.3,1), background-color .3s, color .3s, border-color .3s';
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left - r.width / 2) * 0.25;
+        const y = (e.clientY - r.top - r.height / 2) * 0.35;
+        el.style.transform = `translate(${x}px, ${y}px)`;
+      });
+      el.addEventListener('pointerleave', () => (el.style.transform = ''));
+    });
+  }
+</script>

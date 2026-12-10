@@ -1,0 +1,52 @@
+---
+// Botón "Copiar" al portapapeles (icono Copy → Check durante 1,6 s).
+// Astro incluye el <script> una sola vez aunque el componente se use varias veces.
+// Sin JavaScript o sin API de portapapeles, el botón no aparece.
+import { Copy, Check } from '@lucide/astro';
+import { useTranslations, type Lang } from '../i18n/ui';
+interface Props {
+  value: string;
+  lang: Lang;
+}
+const { value, lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<button
+  type="button"
+  data-copy={value}
+  data-label={t('copy')}
+  data-done={t('copied')}
+  hidden
+  class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-muted opacity-60 transition group-hover:opacity-100 hover:bg-paper-2 hover:text-ink focus-visible:opacity-100"
+  aria-label={t('copy.label')}
+>
+  <Copy class="size-3.5" data-icon-copy />
+  <Check class="hidden size-3.5 text-emerald-700" data-icon-check />
+  <span data-copy-text aria-live="polite" class="max-sm:sr-only">{t('copy')}</span>
+</button>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    if (!navigator.clipboard) return;
+    btn.hidden = false;
+    const text = btn.querySelector<HTMLElement>('[data-copy-text]')!;
+    const copyIcon = btn.querySelector<SVGElement>('[data-icon-copy]')!;
+    const checkIcon = btn.querySelector<SVGElement>('[data-icon-check]')!;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+      } catch {
+        return;
+      }
+      text.textContent = btn.dataset.done ?? '';
+      copyIcon.classList.add('hidden');
+      checkIcon.classList.remove('hidden');
+      setTimeout(() => {
+        text.textContent = btn.dataset.label ?? '';
+        copyIcon.classList.remove('hidden');
+        checkIcon.classList.add('hidden');
+      }, 1600);
+    });
+  });
+</script>

@@ -1,0 +1,228 @@
+---
+// Layout común: <head> con SEO (título, descripción, canonical, hreflang, Open Graph,
+// datos estructurados), tema claro/oscuro, precarga de fuentes, cabecera y pie.
+
+// Fuentes servidas desde la propia web (sin Google Fonts). Solo se descarga el subconjunto latino.
+//  - Inter: texto · Unbounded: titulares (ancha, tipo título de película) · Inter Tight: textos grandes
+//  - Instrument Serif (cursiva): acentos · JetBrains Mono: etiquetas y terminal
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/unbounded/wght.css';
+import '@fontsource-variable/inter-tight/wght.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '../styles/global.css';
+// URL final (con hash) de las fuentes que se ven nada más cargar, para precargarlas
+import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import displayUrl from '@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url';
+import serifUrl from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
+import monoUrl from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
+
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import Header from '../components/Header.astro';
+import { site, withBase } from '../data/site';
+import { l, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const title = t('meta.title');
+const description = l(site.description, lang);
+
+// URL absolutas: solo existen cuando `site` está configurado en astro.config.mjs (despliegue)
+const abs = (path: string) => (Astro.site ? new URL(path, Astro.site).href : undefined);
+const alternates = {
+  es: abs(getRelativeLocaleUrl('es')),
+  en: abs(getRelativeLocaleUrl('en')),
+};
+const canonical = alternates[lang];
+const ogImage = abs(withBase('og.png'));
+
+// Datos estructurados (schema.org): ayudan a Google a entender que la página es de una persona
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  description,
+  ...(canonical && { url: canonical }),
+  jobTitle: lang === 'es' ? 'Estudiante de Ingeniería Informática' : 'Computer Engineering student',
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'Universidad de Castilla-La Mancha' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Ciudad Real', addressCountry: 'ES' },
+  knowsLanguage: ['es', 'en'],
+  sameAs: [site.links.github, site.links.linkedin].filter(Boolean),
+};
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
+    <meta name="theme-color" content="#050507" />
+
+    {/* Tema: OSCURO por defecto; si el visitante eligió claro, se aplica ANTES de pintar (sin parpadeo) */}
+    <script is:inline>
+      // .js: indica al CSS que hay JavaScript (las apariciones al hacer scroll solo se preparan entonces)
+      document.documentElement.classList.add('js');
+      try {
+        if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch {}
+    </script>
+
+    {/* Precarga de las fuentes visibles al cargar (texto y nombre del Inicio) */}
+    <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={displayUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
+
+    {/* SEO: URL canónica y versiones por idioma (requieren `site`) */}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {alternates.es && <link rel="alternate" hreflang="es" href={alternates.es} />}
+    {alternates.en && <link rel="alternate" hreflang="en" href={alternates.en} />}
+    {alternates.es && <link rel="alternate" hreflang="x-default" href={alternates.es} />}
+    {Astro.site && <link rel="sitemap" href={withBase('sitemap-index.xml')} />}
+
+    {/* Open Graph / redes sociales: vista previa al compartir el enlace (LinkedIn, WhatsApp…) */}
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_GB'} />
+    <meta property="og:locale:alternate" content={lang === 'es' ? 'en_GB' : 'es_ES'} />
+    <meta property="profile:first_name" content="Daniel" />
+    <meta property="profile:last_name" content="Gallego Mora" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:width" content="1200" />}
+    {ogImage && <meta property="og:image:height" content="630" />}
+    {ogImage && <meta property="og:image:alt" content={title} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+  </head>
+  <body>
+    {/* Grano de película por encima de todo (decorativo, no recibe clics) */}
+    <div class="grain" aria-hidden="true"></div>
+    {/* Barra de progreso de lectura (solo CSS: animación ligada al scroll, ver global.css) */}
+    <div class="scroll-progress" aria-hidden="true"></div>
+    {/* Aro que sigue al cursor (solo con ratón y sin "reducir movimiento") */}
+    <div class="cursor-ring" aria-hidden="true"></div>
+    <a
+      href="#contenido"
+      class="sr-only z-[70] rounded-full bg-ink px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >{t('skip')}</a>
+    <Header lang={lang} />
+    <main id="contenido">
+      <slot />
+    </main>
+    <slot name="footer" />
+
+    <script>
+      import Lenis from 'lenis';
+
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 1) Desplazamiento suave (Lenis): da la sensación "de cine" al hacer scroll.
+      //    Usa el scroll nativo por debajo, así que las animaciones ligadas al scroll siguen
+      //    funcionando. `anchors` hace que los enlaces #seccion también se desplacen suave.
+      //    Con "reducir movimiento" no se activa.
+      if (!calm) {
+        const lenis = new Lenis({ anchors: { offset: 0 }, lerp: 0.1 });
+        // Accesible para las islas (p. ej. el sobre de Proyectos hace un desplazamiento automático)
+        (window as unknown as { lenis?: Lenis }).lenis = lenis;
+        const raf = (time: number) => {
+          lenis.raf(time);
+          requestAnimationFrame(raf);
+        };
+        requestAnimationFrame(raf);
+      }
+
+      // 2) Aparición al entrar en pantalla: añade .is-in a los [data-reveal] (ver global.css).
+      //    Una sola vez por elemento; después deja de observarlo.
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-in');
+              io.unobserve(e.target);
+            }
+          }
+        },
+        { rootMargin: '0px 0px -12% 0px' },
+      );
+      document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+      // 3) Etiquetas de sección ("01 — Perfil"…): al aparecer, las letras se "descifran" desde
+      //    caracteres aleatorios hasta el texto real, de izquierda a derecha (~0,8 s).
+      if (!calm) {
+        const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&<>/';
+        const decode = (el: HTMLElement) => {
+          const final = el.textContent ?? '';
+          const start = performance.now();
+          const frame = (now: number) => {
+            const k = Math.min(1, (now - start) / 800);
+            const done = Math.floor(k * final.length);
+            el.textContent = [...final]
+              .map((ch, i) => (i < done || ch === ' ' || ch === '—' ? ch : glyphs[(Math.random() * glyphs.length) | 0]))
+              .join('');
+            if (k < 1) requestAnimationFrame(frame);
+            else el.textContent = final;
+          };
+          requestAnimationFrame(frame);
+        };
+        const eyebrows = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (!e.isIntersecting) continue;
+              decode(e.target as HTMLElement);
+              eyebrows.unobserve(e.target);
+            }
+          },
+          { rootMargin: '0px 0px -12% 0px' },
+        );
+        // Solo las etiquetas de texto simple (sin elementos dentro)
+        document.querySelectorAll<HTMLElement>('.eyebrow').forEach((el) => el.children.length === 0 && eyebrows.observe(el));
+      }
+
+      // 4) Mensaje para quien abra la consola del navegador
+      const es = document.documentElement.lang === 'es';
+      console.log(
+        `%c${es ? '¿Curioseando el código? 👀' : 'Poking around the code? 👀'}%c\n${es ? 'Está todo en GitHub' : "It's all on GitHub"}: https://github.com/DanielGallegoMora1`,
+        'font: 700 16px system-ui; color: #8b9dff',
+        'font: 13px system-ui; color: #5eead4',
+      );
+
+      // 5) Título de la pestaña: cambia mientras el visitante está en otra pestaña
+      const title = document.title;
+      document.addEventListener('visibilitychange', () => {
+        document.title = document.hidden ? (es ? '👋 ¡Te espero aquí!' : '👋 Still here!') : title;
+      });
+
+      // 6) Aro del cursor: sigue al ratón con algo de retraso y crece sobre enlaces y botones.
+      //    No sustituye al cursor normal (accesibilidad): solo lo acompaña.
+      if (!calm && matchMedia('(pointer: fine)').matches) {
+        const ring = document.querySelector<HTMLElement>('.cursor-ring')!;
+        let x = -100, y = -100, tx = -100, ty = -100;
+        addEventListener('pointermove', (e) => {
+          tx = e.clientX;
+          ty = e.clientY;
+          ring.classList.add('is-on');
+          const hot = (e.target as Element).closest?.('a, button, [role=button], label, summary');
+          ring.classList.toggle('is-hot', !!hot);
+        }, { passive: true });
+        document.addEventListener('pointerleave', () => ring.classList.remove('is-on'));
+        const follow = () => {
+          x += (tx - x) * 0.2;
+          y += (ty - y) * 0.2;
+          ring.style.translate = `${x}px ${y}px`;
+          requestAnimationFrame(follow);
+        };
+        follow();
+      }
+    </script>
+  </body>
+</html>

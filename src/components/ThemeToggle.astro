@@ -1,0 +1,49 @@
+---
+// Botón de tema. El OSCURO es el predeterminado; el botón activa/desactiva el claro.
+// La elección se guarda en localStorage y el script del <head> (BaseLayout) la aplica
+// antes de pintar para que no haya parpadeo. Sin JavaScript el botón no aparece.
+import { Moon, Sun } from '@lucide/astro';
+import { useTranslations, type Lang } from '../i18n/ui';
+interface Props {
+  lang: Lang;
+}
+const t = useTranslations(Astro.props.lang);
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-pressed="false"
+  title={t('theme.toggle')}
+  hidden
+  class="grid size-9 cursor-pointer place-items-center rounded-full text-muted transition hover:bg-ink/10 hover:text-ink"
+>
+  <span class="sr-only">{t('theme.toggle')}</span>
+  <Sun class="size-4 light:hidden" aria-hidden="true" />
+  <Moon class="hidden size-4 light:block" aria-hidden="true" />
+</button>
+
+<script>
+  const root = document.documentElement;
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const sync = () => {
+      const light = root.dataset.theme === 'light';
+      btn.setAttribute('aria-pressed', String(light));
+      meta?.setAttribute('content', light ? '#f6f7fb' : '#07080d'); // barra del navegador en móvil
+    };
+    btn.hidden = false;
+    sync();
+    btn.addEventListener('click', () => {
+      const light = root.dataset.theme !== 'light';
+      if (light) root.dataset.theme = 'light';
+      else delete root.dataset.theme;
+      try {
+        localStorage.setItem('theme', light ? 'light' : 'dark');
+      } catch {
+        /* navegación privada o almacenamiento bloqueado: el tema no se recuerda */
+      }
+      sync();
+    });
+  });
+</script>

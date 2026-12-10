@@ -1,0 +1,45 @@
+---
+// Página completa en el idioma indicado. La usan src/pages/index.astro ("/", español)
+// y src/pages/en/index.astro ("/en/", inglés).
+// Orden: Inicio (solo nombre e info personal) → Perfil → Proyectos → ¿Hablamos?
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from './react/Hero';
+import NetworkField from './react/NetworkField';
+import Profile from './Profile.astro';
+import Projects from './Projects.astro';
+import Contact from './Contact.astro';
+import Divider from './Divider.astro';
+import { site } from '../data/site';
+import { l, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const [firstName, ...rest] = site.name.split(' ');
+const heroText = {
+  kicker: t('hero.kicker', { year: new Date().getFullYear() }),
+  coords: t('hero.coords'),
+  hello: t('hero.hello'),
+  role: t('hero.role'),
+  where: t('hero.where'),
+  status: l(site.status, lang),
+  time: t('hero.time'),
+  scroll: t('hero.scroll'),
+  hint: t('hero.hint'),
+};
+const pingText = { cmd: t('ping.cmd'), reply: t('ping.reply'), bye: t('ping.bye') };
+---
+
+<BaseLayout lang={lang}>
+  {/* Fondo de toda la página: red animada + easter egg del ping (client:idle: no retrasa la carga) */}
+  <NetworkField client:idle t={pingText} />
+  {/* client:load → el Inicio es lo primero que se ve: se hidrata nada más cargar */}
+  <Hero client:load lang={lang} firstName={firstName} lastName={rest.join(' ')} t={heroText} />
+  <Profile lang={lang} />
+  <Divider />
+  <Projects lang={lang} />
+  <Divider />
+  <Contact lang={lang} slot="footer" />
+</BaseLayout>

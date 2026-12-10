@@ -1,0 +1,112 @@
+---
+// Cabecera mínima. Transparente sobre el Inicio; al bajar se oculta y al subir reaparece
+// con fondo (así no tapa el contenido mientras se lee). Script pequeño, sin librerías.
+import { Download } from '@lucide/astro';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import ThemeToggle from './ThemeToggle.astro';
+import { site } from '../data/site';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const nav = [
+  [t('nav.profile'), '#perfil'],
+  [t('nav.projects'), '#proyectos'],
+  [t('nav.contact'), '#contacto'],
+];
+const otherLang: Lang = lang === 'es' ? 'en' : 'es';
+---
+
+<header
+  data-header
+  class="fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color] duration-500 ease-(--ease-cine) data-[hidden]:-translate-y-full data-[solid]:border-b data-[solid]:border-line/60 data-[solid]:bg-paper/70 data-[solid]:backdrop-blur-xl"
+>
+  <div class="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-5 md:h-20 md:px-10">
+    <a href="#top" class="group font-display text-[15px] font-semibold tracking-tight" aria-label={`${site.name}, ${t('nav.home')}`}>
+      DG<span class="inline-block text-accent transition duration-500 ease-(--ease-cine) group-hover:-translate-y-1 group-hover:scale-150 group-hover:text-accent-2">.</span>
+    </a>
+
+    <nav aria-label={t('nav.label')}>
+      <ul class="flex items-center gap-5 text-[13px] text-muted md:gap-9 md:text-sm">
+        {nav.map(([label, href]) => (
+          <li>
+            <a href={href} data-nav class="group relative py-1 transition-colors hover:text-ink aria-[current=true]:text-ink">
+              {label}
+              <span class="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-ink transition-transform duration-500 ease-(--ease-cine) group-hover:scale-x-100 group-aria-[current=true]:scale-x-100 group-aria-[current=true]:bg-linear-to-r group-aria-[current=true]:from-accent group-aria-[current=true]:to-accent-2" aria-hidden="true"></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-1">
+      <a
+        href={getRelativeLocaleUrl(otherLang)}
+        hreflang={otherLang}
+        lang={otherLang}
+        class="grid h-9 min-w-9 place-items-center rounded-full px-2 font-mono text-xs text-muted transition hover:text-ink"
+      >
+        <span aria-hidden="true">{t('lang.switchShort')}</span>
+        <span class="sr-only">{t('lang.switch')}</span>
+      </a>
+      <ThemeToggle lang={lang} />
+      {site.links.cv && (
+        <a
+          href={site.links.cv}
+          download
+          class="ml-2 hidden items-center gap-2 rounded-full border border-ink/20 px-4 py-2 text-sm transition hover:border-ink hover:bg-ink hover:text-paper sm:inline-flex"
+        >
+          <Download class="size-3.5" aria-hidden="true" />
+          CV
+        </a>
+      )}
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  let last = scrollY;
+  let frame = 0;
+  const update = () => {
+    const y = scrollY;
+    // Con fondo en cuanto se deja atrás la parte de arriba del Inicio
+    header.toggleAttribute('data-solid', y > 40);
+    // Oculta al bajar (pasado el primer pantallazo) y muestra al subir.
+    // Si tiene el foco (navegando con teclado) no se oculta nunca.
+    const down = y > last + 4;
+    const up = y < last - 4;
+    if (down && y > innerHeight * 0.6 && !header.contains(document.activeElement)) header.toggleAttribute('data-hidden', true);
+    else if (up || y < 40) header.toggleAttribute('data-hidden', false);
+    last = y;
+  };
+  addEventListener(
+    'scroll',
+    () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    },
+    { passive: true },
+  );
+  header.addEventListener('focusin', () => header.toggleAttribute('data-hidden', false));
+
+  // Sección activa: se marca en el menú el enlace de la sección que ocupa el centro de la pantalla
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
+  const spy = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        links.forEach((a) => a.setAttribute('aria-current', String(a.hash === `#${e.target.id}`)));
+      }
+    },
+    { rootMargin: '-50% 0px -50% 0px' },
+  );
+  links.forEach((a) => {
+    const target = document.querySelector(a.hash);
+    if (target) spy.observe(target);
+  });
+  update();
+</script>

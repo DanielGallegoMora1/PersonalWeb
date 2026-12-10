@@ -1,0 +1,209 @@
+---
+// Sección Perfil (lo primero que aparece al bajar del Inicio).
+//  1. "Sobre mí" (texto de Daniel) que se ilumina palabra a palabra con el scroll.
+//  2. "En corto": tarjetas de colores, cada una con su pequeña animación y datos confirmados.
+//  3. Cinta infinita con las herramientas del CV.
+// Sin cifras ni estadísticas (decisión de Daniel).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { Car, GraduationCap, Languages, MapPin, Radio } from '@lucide/astro';
+import ScrollWords from './react/ScrollWords';
+import { site } from '../data/site';
+import { l, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Foto: si existe src/assets/foto.(jpg|jpeg|png|webp), Astro la optimiza al compilar y aparece
+// junto al texto. Si no existe, el bloque no se muestra (sin huecos vacíos).
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/foto.{jpg,jpeg,png,webp}', { eager: true });
+const photo = Object.values(photos)[0]?.default;
+
+// Recorrido del grado (sep. 2023 → jun. 2027). Se calcula al compilar y el script de abajo lo
+// recalcula en el navegador con la fecha del día.
+const degree = { start: '2023-09-01', end: '2027-06-30' };
+const degreeProgress = (now: Date) => {
+  const a = new Date(degree.start).getTime();
+  const b = new Date(degree.end).getTime();
+  return Math.min(1, Math.max(0, (now.getTime() - a) / (b - a)));
+};
+
+// Herramientas del CV en una sola lista, para la cinta
+const tools = site.skills.flatMap((g) => g.items);
+const half = Math.ceil(tools.length / 2);
+const rows = [tools.slice(0, half), tools.slice(half)];
+
+const label = 'fact-c flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] uppercase';
+---
+
+<section id="perfil" class="relative py-28 md:py-44" aria-labelledby="perfil-title" data-tint="#c084fc,#8b9dff">
+  {/* Sin JavaScript, el texto que se ilumina se ve entero */}
+  <noscript><style>.reveal-word{opacity:1!important}</style></noscript>
+
+  <div class="mx-auto max-w-[1400px] px-5 md:px-10">
+    <h2 id="perfil-title" class="eyebrow" data-reveal>{t('profile.label')}</h2>
+
+    <div class:list={['mt-10 md:mt-16', photo && 'grid items-start gap-12 lg:grid-cols-[1fr_340px]']}>
+      <ScrollWords
+        client:visible
+        text={l(site.about, lang)}
+        highlight={site.aboutHighlight[lang]}
+        className="max-w-5xl font-tight text-[clamp(1.6rem,3.6vw,3.3rem)] leading-[1.18] font-medium tracking-[-0.025em] text-pretty"
+      />
+      {photo && (
+        <div data-reveal class="overflow-hidden rounded-3xl border border-line">
+          <Image
+            src={photo}
+            alt={t('hero.photo', { name: site.name })}
+            widths={[340, 680]}
+            sizes="340px"
+            class="aspect-[4/5] w-full object-cover grayscale transition duration-700 hover:grayscale-0"
+          />
+        </div>
+      )}
+    </div>
+  </div>
+
+  <!-- En corto -->
+  <div class="mx-auto mt-32 max-w-[1400px] px-5 md:mt-48 md:px-10">
+    <h3 class="font-display text-[clamp(2.2rem,6vw,5rem)] leading-none font-bold tracking-[-0.03em] uppercase" data-reveal>
+      {t('profile.facts')}<span class="text-accent-2">.</span>
+    </h3>
+
+    <div class="mt-10 grid gap-4 md:grid-cols-6" data-facts>
+      <!-- Formación: barra del grado 2023 → 2027 -->
+      <article class="fact p-6 md:col-span-4 md:p-9" style="--c:#8b9dff;--d:0" data-reveal>
+        <p class={label}><GraduationCap class="size-4" aria-hidden="true" />{t('profile.education')}</p>
+        <p class="mt-6 font-display text-[clamp(1.6rem,3.2vw,2.9rem)] leading-[1.05] font-semibold tracking-[-0.02em]">{t('profile.degree')}</p>
+        <p class="mt-3 text-muted">{t('profile.degreeSub')}</p>
+        <div class="mt-10" data-degree data-start={degree.start} data-end={degree.end}>
+          <div class="flex justify-between font-mono text-xs text-muted">
+            <span>2023</span>
+            <span class="fact-c">{t('profile.year')}</span>
+            <span>2027</span>
+          </div>
+          <div class="relative mt-3 h-1.5 rounded-full bg-ink/10" aria-hidden="true">
+            <div class="fill h-full rounded-full bg-linear-to-r from-[#8b9dff] to-[#c084fc]" style={`--p:${degreeProgress(new Date())}`}></div>
+            {/* Punto "hoy": marca dónde estás dentro del grado */}
+            <span class="today-dot" style={`--p:${degreeProgress(new Date())}`}></span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Idiomas: "Hola" ↔ "Hello" -->
+      <article class="fact p-6 md:col-span-2 md:p-8" style="--c:#5eead4;--d:1" data-reveal>
+        <p class={label}><Languages class="size-4" aria-hidden="true" />{t('profile.languages')}</p>
+        <div class="ticker mt-5 h-[1.15em] overflow-hidden font-display text-4xl leading-[1.15em] font-bold tracking-tight md:text-5xl" aria-hidden="true">
+          <span class="block">Hola</span>
+          <span class="fact-c block">Hello</span>
+          <span class="block">Hola</span>
+        </div>
+        <ul class="mt-7 space-y-4">
+          {site.languages.map((language) => (
+            <li>
+              <div class="flex items-baseline justify-between text-sm">
+                <span class="font-medium">{l(language.name, lang)}</span>
+                <span class="font-mono text-muted">{l(language.level, lang)}</span>
+              </div>
+              {/* Barra decorativa: A1…C2 = 1/6…6/6, nativo = completa. El nivel ya va escrito. */}
+              <div class="mt-2 h-1 rounded-full bg-ink/10" aria-hidden="true">
+                <div class="fill h-full rounded-full bg-[#5eead4]" style={`--p:${Math.min(language.cefr, 6) / 6}`}></div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </article>
+
+      <!-- Ahora mismo: ecualizador "en marcha" -->
+      <article class="fact p-6 md:col-span-3 md:p-8" style="--c:#f472b6;--d:2" data-reveal>
+        <div class="flex items-center justify-between">
+          <p class={label}><Radio class="size-4" aria-hidden="true" />{t('profile.now')}</p>
+          <span class="eq flex h-5 items-end gap-[3px]" aria-hidden="true">
+            <span class="h-full w-[3px] origin-bottom rounded-full bg-[#f472b6]"></span>
+            <span class="h-full w-[3px] origin-bottom rounded-full bg-[#f472b6]"></span>
+            <span class="h-full w-[3px] origin-bottom rounded-full bg-[#f472b6]"></span>
+          </span>
+        </div>
+        <p class="mt-6 font-tight text-2xl leading-snug font-medium tracking-[-0.015em] md:text-[1.75rem]">{l(site.now, lang)}</p>
+      </article>
+
+      <!-- Ubicación: radar con la hora local -->
+      <article class="fact p-6 md:col-span-2 md:p-8" style="--c:#fbbf24;--d:3" data-reveal>
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class={label}><MapPin class="size-4" aria-hidden="true" />{t('profile.location')}</p>
+            <p class="mt-6 font-display text-xl leading-tight font-semibold tracking-tight">{l(site.location, lang)}</p>
+            <p class="mt-2 font-mono text-xs text-muted">{t('hero.coords')}</p>
+            <p class="mt-1 font-mono text-xs text-muted">
+              <span class="fact-c tabular-nums" data-clock data-lang={lang}>--:--</span> · CET
+            </p>
+          </div>
+          <div class="relative size-20 shrink-0 overflow-hidden rounded-full border border-[#fbbf24]/30" aria-hidden="true">
+            <div class="absolute inset-[22%] rounded-full border border-[#fbbf24]/25"></div>
+            <div class="radar-sweep absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,transparent_0_75%,rgb(251_191_36/0.45)_100%)]"></div>
+            <span class="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#fbbf24] motion-safe:animate-pulse"></span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Carnet: carretera en movimiento -->
+      <article class="fact flex flex-col p-6 md:col-span-1" style="--c:#c084fc;--d:4" data-reveal>
+        <p class={label}><span class="sr-only">{t('profile.other')}</span><Car class="car size-5" aria-hidden="true" /></p>
+        <div class="road mt-4 h-[2px] bg-[linear-gradient(90deg,#c084fc_0_12px,transparent_12px_24px)] bg-[length:24px_2px] opacity-60" aria-hidden="true"></div>
+        <p class="mt-auto pt-6 text-sm leading-snug text-ink/90">{t('profile.license')}</p>
+      </article>
+    </div>
+  </div>
+
+  <!-- Herramientas del CV -->
+  <div class="mt-32 md:mt-44">
+    <h3 class="eyebrow mx-auto max-w-[1400px] px-5 md:px-10" data-reveal>{t('profile.tools')}</h3>
+    <div class="mt-8 space-y-3">
+      {rows.map((row, r) => (
+        <div class="marquee overflow-hidden">
+          {/* La lista va duplicada para que el bucle sea continuo; la copia se oculta a lectores de pantalla */}
+          <div class="marquee-track gap-3" data-reverse={r % 2 ? '' : undefined} style={`--speed:${45 + r * 10}s`}>
+            {[0, 1].map((copy) => (
+              <ul class="flex shrink-0 gap-3 pr-3" aria-hidden={copy ? 'true' : undefined}>
+                {row.map((tool) => (
+                  <li class="rounded-full border border-line bg-paper/40 px-6 py-3 font-tight text-xl font-medium tracking-tight whitespace-nowrap text-ink/80 backdrop-blur-sm transition-colors duration-300 hover:border-accent-2/60 hover:text-accent-2 md:text-3xl">
+                    {tool}
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  // Luz que sigue al cursor dentro de cada tarjeta (variables --x/--y del CSS) y una ligera
+  // inclinación 3D hacia el cursor (solo con ratón y sin "reducir movimiento")
+  const tilt = matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('.fact').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--x', `${e.clientX - r.left}px`);
+      card.style.setProperty('--y', `${e.clientY - r.top}px`);
+      if (tilt) {
+        const rx = ((e.clientY - r.top) / r.height - 0.5) * -5;
+        const ry = ((e.clientX - r.left) / r.width - 0.5) * 7;
+        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+      }
+    });
+    card.addEventListener('pointerleave', () => (card.style.transform = ''));
+  });
+  // Barra del grado con la fecha real del visitante
+  document.querySelectorAll<HTMLElement>('[data-degree]').forEach((el) => {
+    const a = new Date(el.dataset.start!).getTime();
+    const b = new Date(el.dataset.end!).getTime();
+    const p = Math.min(1, Math.max(0, (Date.now() - a) / (b - a)));
+    el.querySelectorAll<HTMLElement>('.fill, .today-dot').forEach((x) => x.style.setProperty('--p', String(p)));
+  });
+</script>
