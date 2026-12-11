@@ -31,7 +31,7 @@ Portfolio para buscar trabajo: profesional, rápido y bien adaptado a móvil.
    - Paso 2: proyectos (datos + tarjetas + filtros) ✅
    - Paso 3: CV y contacto ✅
    - Paso 4: modo oscuro, inglés, SEO, rendimiento ✅ (pendiente de revisión)
-   - Paso 5: despliegue — configuración y workflow listos (11 dic. 2026); falta commit/push, repo público y activar Pages
+   - Paso 5: despliegue ✅ (11 dic. 2026) — publicada en https://danielgallegomora1.github.io/PersonalWeb/ (repo recreado público con historial de un solo commit)
    - Rediseño de la interfaz (antes del despliegue):
      - Intento 1 (tech oscuro + constelación): descartado por Daniel.
      - Intento 2: rehecho de cero, oscuro cinematográfico, 4 secciones completas ✅
@@ -127,10 +127,10 @@ PersonalWeb/
 - **El script solo sirve para el CV antiguo (LaTeX, línea centrada).** El CV definitivo (dos columnas, generado con Chrome) se limpió con una redacción de PyMuPDF sobre el rectángulo de la etiqueta y el número (x 20–160, y 220–244 pt), sin rellenar ni tocar el fondo; luego se comprobó que no quedaba ningún teléfono. Si Daniel cambia el CV, repetir y revisar las coordenadas.
 - El CV definitivo solo enlaza a la web personal, GitHub y LinkedIn (ya no hay enlaces a repos privados).
 
-## Pendiente para el despliegue (paso 5)
+## Despliegue (paso 5)
 - `site` y `base` configurados en `astro.config.mjs` (constantes `SITE`/`BASE`; la dirección es temporal) ✅
-- Workflow `.github/workflows/deploy.yml` (withastro/action + deploy-pages) ✅. Falta: repo público y *Settings → Pages → Source: GitHub Actions*.
-- CLAUDE.md ya sin usuarios de compañeros ni notas no publicadas (11 dic. 2026). **Ojo: el commit `c757739` del historial sí los contiene.**
+- Workflow `.github/workflows/deploy.yml` (withastro/action + deploy-pages) ✅. Repo público y Pages con *Source: GitHub Actions* ✅
+- CLAUDE.md sin usuarios de compañeros ni notas no publicadas; el historial antiguo se eliminó al recrear el repo ✅
 - Pasar Lighthouse a la web publicada.
 
 ## Comandos

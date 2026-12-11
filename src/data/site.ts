@@ -76,7 +76,7 @@ export const site = {
     {
       group: { es: 'Nociones básicas', en: 'Basic knowledge' },
       level: { es: 'Básico', en: 'Basic' },
-      items: ['C', 'R', 'MATLAB', 'Logisim'],
+      items: ['C'],
     },
   ],
 };
