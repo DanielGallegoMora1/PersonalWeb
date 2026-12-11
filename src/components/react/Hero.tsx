@@ -34,17 +34,25 @@ function Letters({ text, offset = 0, gradient = false }: { text: string; offset?
   return (
     <>
       {chars.map((ch, i) => (
-        <span key={i} className="inline-block overflow-hidden pb-[0.12em] align-bottom">
-          <span
-            className="letter"
-            style={{
-              ['--i' as string]: i + offset,
-              ...(gradient && {
-                color: `color-mix(in oklch, var(--color-accent-2) ${Math.round((i / Math.max(chars.length - 1, 1)) * 100)}%, var(--color-accent))`,
-              }),
-            }}
-          >
-            {ch === ' ' ? ' ' : ch}
+        // Hueco de ancho fijo: una copia invisible de la letra (grosor original) marca el ancho y
+        // la letra visible va encima, centrada. Así, al cambiar de grosor con el ratón, no empuja a
+        // las demás ni se mueve bajo el cursor (antes eso provocaba un parpadeo entre dos letras).
+        // clip-path recorta solo arriba y abajo (máscara de la entrada) y deja que la letra
+        // ensanchada sobresalga a los lados; overflow-hidden la cortaría.
+        <span key={i} className="name-cell relative inline-block pb-[0.12em] align-bottom [clip-path:inset(0_-1em)] hover:z-10">
+          <span className="invisible">{ch === ' ' ? '\u00a0' : ch}</span>
+          <span className="absolute inset-x-0 top-0 flex justify-center">
+            <span
+              className="letter"
+              style={{
+                ['--i' as string]: i + offset,
+                ...(gradient && {
+                  color: `color-mix(in oklch, var(--color-accent-2) ${Math.round((i / Math.max(chars.length - 1, 1)) * 100)}%, var(--color-accent))`,
+                }),
+              }}
+            >
+              {ch === ' ' ? '\u00a0' : ch}
+            </span>
           </span>
         </span>
       ))}

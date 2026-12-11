@@ -506,11 +506,13 @@ html.lenis body {
   .hero-name .letter {
     transition: font-weight 0.6s var(--ease-cine), color 0.6s var(--ease-cine);
   }
-  .hero-name > span:nth-of-type(2) .letter:hover {
+  /* El hover va en el hueco (.name-cell), que no cambia de tamaño: si fuera en la letra,
+     al ensancharse se movería bajo el cursor y entraría/saldría del hover sin parar. */
+  .hero-name > span:nth-of-type(2) .name-cell:hover .letter {
     font-weight: 250;
     color: var(--color-accent-2);
   }
-  .hero-name > span:nth-of-type(3) .letter:hover {
+  .hero-name > span:nth-of-type(3) .name-cell:hover .letter {
     font-weight: 850;
   }
 }
